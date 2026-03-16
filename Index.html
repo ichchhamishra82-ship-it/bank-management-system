@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bank</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f2f2f2;
+    text-align:center;
+}
+
+.container{
+    max-width:400px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    height:100vh;
+}
+
+input,button{
+    width:90%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    background:blue;
+    color:white;
+    border:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container" id="loginPage">
+    <h2>Smart Bank Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<div class="container" id="dashboard" style="display:none;">
+
+    <h2>Dashboard</h2>
+
+    <h3>Balance: ₹<span id="balance">10000</span></h3>
+
+    <input type="number" id="amount" placeholder="Enter Amount">
+
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+    <button onclick="voiceTransfer()">Voice Transfer</button>
+    <button onclick="showHistory()">History</button>
+
+    <div id="output"></div>
+
+</div>
+
+<script>
+
+let balance = 10000;
+let history = [];
+
+function login(){
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user==="admin" && pass==="1234"){
+        speak("Login Successful");
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+    }else{
+        alert("Invalid Login");
+    }
+}
+
+function deposit(){
+    let amt = Number(document.getElementById("amount").value);
+
+    balance += amt;
+    updateBalance();
+
+    addHistory("Deposited ₹"+amt);
+    speak("Money Deposited");
+
+}
+
+function withdraw(){
+    let amt = Number(document.getElementById("amount").value);
+
+    if(amt > 50000){
+        alert("🚨 Fraud Detected!");
+        speak("Fraud Alert");
+        return;
+    }
+
+    if(amt <= balance){
+        balance -= amt;
+        updateBalance();
+        addHistory("Withdraw ₹"+amt);
+        speak("Transaction Successful");
+    }else{
+        alert("Insufficient Balance");
+    }
+}
+
+function voiceTransfer(){
+
+    let command = prompt("Type: transfer 1000");
+
+    if(command.startsWith("transfer")){
+
+        let amt = Number(command.split(" ")[1]);
+
+        if(amt > 50000){
+            alert("🚨 Fraud Detected!");
+            speak("Fraud Alert");
+            return;
+        }
+
+        if(amt <= balance){
+            balance -= amt;
+            updateBalance();
+            addHistory("Voice Transfer ₹"+amt);
+            speak("Voice Transaction Successful");
+        }
+
+    }
+}
+
+function showHistory(){
+    document.getElementById("output").innerHTML =
+    "<h3>Transaction History</h3>" +
+    history.join("<br>");
+}
+
+function addHistory(text){
+    let time = new Date().toLocaleString();
+    history.push(text + " at " + time);
+}
+
+function updateBalance(){
+    document.getElementById("balance").innerText = balance;
+
+    if(balance < 5000){
+        speak("Low Balance Warning");
+    }
+}
+
+function speak(text){
+    let msg = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(msg);
+}
+
+</script>
+
+</body>
+</html>
